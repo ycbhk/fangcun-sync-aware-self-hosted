@@ -1,0 +1,15 @@
+services:
+  sync-aware:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      SYNC_AWARE_SECRET: "replace-with-a-long-random-secret"
+      DATA_FILE: "/data/events.json"
+    volumes:
+      - sync-aware-data:/data
+
+volumes:
+  sync-aware-data:

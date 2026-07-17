@@ -1,0 +1,18 @@
+{
+  "name": "fangcun-sync-aware-self-hosted",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted sync awareness relay for Fangcun Toolbox and SiYuan S3/WebDAV sync.",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
