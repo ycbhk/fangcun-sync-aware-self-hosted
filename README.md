@@ -5,6 +5,7 @@
 ## Docker 部署
 
 ```bash
+# 复制一份本地配置，单独修改共享密钥
 cp docker-compose.yml docker-compose.local.yml
 # 将 SYNC_AWARE_SECRET 改成足够长的随机值
 docker compose -f docker-compose.local.yml up -d --build
