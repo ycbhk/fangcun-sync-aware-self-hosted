@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Self-hosted sync awareness relay for Fangcun Toolbox and SiYuan S3/WebDAV sync.",
+  "description": "方寸工具箱与思源 S3/WebDAV 同步感知的自部署中继服务。",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js"
