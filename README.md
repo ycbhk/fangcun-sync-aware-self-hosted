@@ -1,30 +1,30 @@
-# Fangcun Sync Awareness - Self-hosted
+# 方寸工具箱同步感知 - 自部署
 
-This is the self-hosted relay for Fangcun Toolbox sync awareness. It only relays lightweight `sync-complete` events. It never receives SiYuan data, S3/WebDAV files, or S3/WebDAV credentials.
+这是方寸工具箱同步感知的自部署中继服务。它只转发轻量级 `sync-complete` 事件，不接收也不保存思源数据、S3/WebDAV 文件，或 S3/WebDAV 凭据。
 
-## Deploy with Docker
+## Docker 部署
 
 ```bash
 cp docker-compose.yml docker-compose.local.yml
-# edit SYNC_AWARE_SECRET to a long random value
+# 将 SYNC_AWARE_SECRET 改成足够长的随机值
 docker compose -f docker-compose.local.yml up -d --build
 ```
 
-Use `https://your-domain.example.com` as the endpoint in Fangcun Toolbox. Put the same shared secret into every SiYuan device.
+在方寸工具箱里把服务端地址填写成你的域名，例如 `https://your-domain.example.com`。所有思源设备都要填写同一个共享密钥。
 
-## Environment
+## 环境变量
 
-- `PORT`: default `8787`
-- `SYNC_AWARE_SECRET`: shared HMAC secret for all channels
-- `CHANNEL_SECRET_<channelId>`: optional per-channel secret override
-- `DATA_FILE`: optional JSON persistence file
-- `RETENTION_MS`: event retention window, default 3 days
+- `PORT`：默认 `8787`
+- `SYNC_AWARE_SECRET`：所有频道共用的 HMAC 共享密钥
+- `CHANNEL_SECRET_<channelId>`：可选的单频道密钥覆盖
+- `DATA_FILE`：可选的 JSON 持久化文件
+- `RETENTION_MS`：事件保留时长，默认 3 天
 
-## API
+## 接口
 
 - `POST /sync/v1/events`
 - `GET /sync/v1/events?since=<cursor>&limit=50`
 - `GET /sync/v1/health`
 - `GET /sync/v1/ws`
 
-All requests are HMAC-signed by the plugin.
+所有请求都由插件进行 HMAC 签名。
