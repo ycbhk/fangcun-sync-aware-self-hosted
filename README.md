@@ -15,17 +15,18 @@ docker compose -f docker-compose.local.yml up -d --build
 
 ## 环境变量
 
-- `PORT`：默认 `8787`
-- `SYNC_AWARE_SECRET`：所有频道共用的 HMAC 共享密钥
-- `CHANNEL_SECRET_<channelId>`：可选的单频道密钥覆盖
-- `DATA_FILE`：可选的 JSON 持久化文件
+- `PORT`：服务监听端口，默认 `8787`
+- `SYNC_AWARE_SECRET`：所有频道共用的 HMAC 共享密钥，用来校验请求签名
+- `CHANNEL_SECRET_<channelId>`：可选的单频道密钥覆盖，用来给某个频道单独换密钥
+- `DATA_FILE`：可选的 JSON 持久化文件路径，用来把事件落到磁盘
 - `RETENTION_MS`：事件保留时长，默认 3 天
 
 ## 接口
 
-- `POST /sync/v1/events`
-- `GET /sync/v1/events?since=<cursor>&limit=50`
-- `GET /sync/v1/health`
-- `GET /sync/v1/ws`
+- `POST /sync/v1/events`：上报一条同步完成事件
+- `GET /sync/v1/events?since=<cursor>&limit=50`：拉取某个游标之后的新事件
+- `GET /sync/v1/health`：健康检查接口
+- `GET /sync/v1/ws`：WebSocket 实时通知接口
 
 所有请求都由插件进行 HMAC 签名。
+
