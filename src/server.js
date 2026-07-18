@@ -34,7 +34,7 @@ function loadStore() {
       channels.set(channelId, Array.isArray(events) ? events : []);
     });
   } catch (error) {
-    console.warn("[sync-aware] failed to load DATA_FILE:", error);
+    console.warn("[同步感知] 载入 DATA_FILE 失败：", error);
   }
 }
 
@@ -68,20 +68,20 @@ function cleanupNonceCache() {
 
 function verifySignedRequest({ method, path, body, channelId, deviceId, timestamp, nonce, signature }) {
   if (!channelId || !deviceId || !timestamp || !nonce || !signature) {
-    return { ok: false, status: 401, message: "Missing sync awareness signature headers." };
+    return { ok: false, status: 401, message: "缺少同步感知签名请求头。" };
   }
   const secret = channelSecret(channelId);
-  if (!secret) return { ok: false, status: 500, message: "Server secret is not configured." };
+  if (!secret) return { ok: false, status: 500, message: "服务端密钥未配置。" };
   const ts = Number(timestamp);
   if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > TIME_SKEW_MS) {
-    return { ok: false, status: 401, message: "Signature timestamp is outside the allowed clock window." };
+    return { ok: false, status: 401, message: "签名时间戳超出允许的时钟窗口。" };
   }
   cleanupNonceCache();
   const nonceKey = `${channelId}:${deviceId}:${nonce}`;
-  if (nonceCache.has(nonceKey)) return { ok: false, status: 401, message: "Signature nonce was already used." };
+  if (nonceCache.has(nonceKey)) return { ok: false, status: 401, message: "该签名随机串已使用过。" };
   const canonical = `${method.toUpperCase()}\n${path}\n${timestamp}\n${nonce}\n${body || ""}`;
   if (!safeEqual(sign(secret, canonical), signature)) {
-    return { ok: false, status: 401, message: "Invalid sync awareness signature." };
+    return { ok: false, status: 401, message: "同步感知签名无效。" };
   }
   nonceCache.set(nonceKey, Date.now());
   return { ok: true };
@@ -96,7 +96,7 @@ async function readBody(request) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_BODY_BYTES) throw new Error("Request body is too large.");
+    if (size > MAX_BODY_BYTES) throw new Error("请求体过大。");
     chunks.push(value);
   }
   return Buffer.concat(chunks).toString("utf8");
@@ -128,7 +128,7 @@ function broadcast(channelId, payload) {
 async function handleRequest(request) {
   if (request.method === "OPTIONS") return json({ ok: true });
   const url = new URL(request.url);
-  if (!url.pathname.startsWith("/sync/v1/")) return json({ ok: false, message: "Not found" }, 404);
+  if (!url.pathname.startsWith("/sync/v1/")) return json({ ok: false, message: "未找到" }, 404);
 
   let body = "";
   try {
@@ -164,7 +164,7 @@ async function handleRequest(request) {
   if (url.pathname === "/sync/v1/events" && request.method === "POST") {
     const event = JSON.parse(body || "{}");
     if (!event.id || event.channelId !== channelId || !event.deviceId || !event.createdAt) {
-      return json({ ok: false, message: "Invalid sync awareness event." }, 400);
+      return json({ ok: false, message: "同步感知事件无效。" }, 400);
     }
     const events = channelEvents(channelId);
     if (!events.some((item) => item.id === event.id)) {
@@ -184,7 +184,7 @@ async function handleRequest(request) {
     return json({ ok: true });
   }
 
-  return json({ ok: false, message: "Not found" }, 404);
+  return json({ ok: false, message: "未找到" }, 404);
 }
 
 loadStore();
@@ -229,5 +229,6 @@ server.on("upgrade", (req, socket, head) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`[sync-aware] self-hosted relay listening on :${PORT}`);
+  console.log(`[同步感知] 自部署中继已监听端口 :${PORT}`);
 });
+
